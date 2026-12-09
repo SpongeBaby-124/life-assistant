@@ -21,7 +21,8 @@ mi_health_secret.json
 **/config/devices.yaml
 **/config/tenants.yaml
 **/config/tenant-*-rules.yaml
-data/
+/data/
+/deploy/data/
 
 # ================================
 # 数据库、构建产物与日志文件
@@ -67,5 +68,6 @@ __pycache__/
 venv/
 .venv/
 *.egg-info/
-dist/
-build/
+/dist/
+/build/
+/release-dist/
