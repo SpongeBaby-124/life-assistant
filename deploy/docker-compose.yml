@@ -1,0 +1,68 @@
+# Life Assistant 全民自托管 Docker Compose 编排
+# 4 档接入方式任选其一：
+#   1. 海外无域名自动 HTTPS (sslip.io + Caddy)：
+#        LA_DOMAIN=1-2-3-4.sslip.io docker compose --profile caddy up -d --build
+#   2. 自有域名 + Cloudflare Tunnel（国内免备案首选）：
+#        CF_TUNNEL_TOKEN=xxx docker compose --profile tunnel up -d --build
+#   3. Tailscale Funnel / 私网直连（无公网 IP / 家庭主机首选）：
+#        docker compose up -d --build && tailscale funnel 8000
+#   4. 局域网 / 裸 IP 自定义端口直连（如 18000）：
+#        LA_LISTEN_HOST=0.0.0.0 LA_PORT=18000 docker compose up -d --build
+
+services:
+  gateway:
+    build:
+      context: ../server
+      dockerfile: Dockerfile
+    container_name: life-assistant-gateway
+    restart: unless-stopped
+    environment:
+      LA_DATA_ROOT: /data/life-assistant
+      LA_DEFAULT_TENANT: ${LA_DEFAULT_TENANT:-default}
+      LA_MI_HEALTH_ENABLED: ${LA_MI_HEALTH_ENABLED:-0}
+      LA_AGENT_API_KEY: ${LA_AGENT_API_KEY:-}
+      LA_TRIGGER_BACKEND: ${LA_TRIGGER_BACKEND:-none}
+      LA_WEBHOOK_URL: ${LA_WEBHOOK_URL:-}
+      LA_WEBHOOK_SECRET: ${LA_WEBHOOK_SECRET:-}
+      LA_DISPATCHER_ENABLED: ${LA_DISPATCHER_ENABLED:-1}
+      LA_DISPATCH_INTERVAL_SEC: ${LA_DISPATCH_INTERVAL_SEC:-30}
+      LA_HERMES_JOBS_FILE: /hermes-cron/jobs.json
+    ports:
+      - "${LA_LISTEN_HOST:-127.0.0.1}:${LA_PORT:-8000}:8000"
+    volumes:
+      - ${LA_HOST_DATA_DIR:-./data}:/data/life-assistant
+      # 可选：同机运行 Hermes 且启用 hermes_jobs_lock 时取消注释挂载宿主机 cron 目录
+      # - ${HOME}/.hermes/cron:/hermes-cron
+    mem_limit: 512m
+
+  # 路线 1：Caddy 自动签发 Let's Encrypt HTTPS（支持自有域名或 <IP转横杠>.sslip.io 零域名）
+  caddy:
+    image: caddy:2-alpine
+    container_name: life-assistant-caddy
+    profiles: ["caddy"]
+    restart: unless-stopped
+    depends_on:
+      - gateway
+    environment:
+      LA_DOMAIN: ${LA_DOMAIN:?请设置 LA_DOMAIN，例如 1-2-3-4.sslip.io 或 la.yourdomain.com}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  # 路线 3：Cloudflare Tunnel（国内未备案服务器免开公网端口首选）
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: life-assistant-cloudflared
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    depends_on:
+      - gateway
+    command: tunnel --no-autoupdate run --token ${CF_TUNNEL_TOKEN:?请设置 CF_TUNNEL_TOKEN}
+
+volumes:
+  caddy_data:
+  caddy_config:

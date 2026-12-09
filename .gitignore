@@ -1,0 +1,71 @@
+# ================================
+# 敏感凭据与本地私有配置（严禁入库）
+# ================================
+.env
+.env.*
+!.env.example
+!.env.publish.example
+
+# Android 签名密钥与本机路径
+**/keystore.properties
+**/*.jks
+**/*.keystore
+**/*.p12
+**/local.properties
+
+# 服务端运行时私钥、设备令牌与用户规则
+devices.yaml
+tenants.yaml
+tenant-*-rules.yaml
+mi_health_secret.json
+**/config/devices.yaml
+**/config/tenants.yaml
+**/config/tenant-*-rules.yaml
+data/
+
+# ================================
+# 数据库、构建产物与日志文件
+# ================================
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.apk
+*.aab
+*.log
+hs_err_pid*.log
+replay_pid*.log
+build-log.txt
+test-log.txt
+
+# ================================
+# Android / Gradle / IDE
+# ================================
+*.iml
+.gradle/
+android-collector/.gradle/
+android-collector/build/
+android-collector/app/build/
+android-collector/captures/
+android-collector/.externalNativeBuild/
+android-collector/.cxx/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ================================
+# Python
+# ================================
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+venv/
+.venv/
+*.egg-info/
+dist/
+build/

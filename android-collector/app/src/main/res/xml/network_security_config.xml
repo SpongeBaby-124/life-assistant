@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    网络传输策略由应用层 ApiClient 与设置开关严格分级管控：
+    - 默认仅允许 HTTPS（系统受信任 CA 证书校验）；
+    - 仅当用户在设置中显式开启「允许非 HTTPS（IP / 局域网 / Tailscale 直连）」后，
+      应用层才放行指定服务器地址的 HTTP 请求。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

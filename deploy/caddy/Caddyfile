@@ -1,0 +1,24 @@
+{$LA_DOMAIN} {
+    encode gzip
+
+    # 限制请求体上限（照片最大 5MB）
+    request_body {
+        max_size 6MB
+    }
+
+    # 安全加固：绝不通过公网反代暴露 /v1/agent/*（仅允许同机回环、内网或显式私网通道访问）
+    @agent_blocked path /v1/agent/*
+    respond @agent_blocked 404
+
+    handle /healthz {
+        reverse_proxy gateway:8000
+    }
+
+    handle /v1/* {
+        reverse_proxy gateway:8000
+    }
+
+    handle {
+        respond 404
+    }
+}

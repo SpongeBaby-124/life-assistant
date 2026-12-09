@@ -1,0 +1,29 @@
+# 单人默认配置文件模板（供 hermes/install.py 读取渲染 SKILL 与全套定时任务）
+# 复制至 /data/life-assistant/config/tenants.yaml 并填写真实推送目标与所在城市。
+
+assistant_name: "生活助手"
+timezone: "Asia/Shanghai"
+
+# 默认仅配置 1 条（单人私人管家）；高阶用户如需家庭多成员物理隔离，可追加多条记录。
+tenants:
+  - id: "default"
+    display_name: "我"
+    # 填写 Hermes 支持的任意推送目标，例如：
+    #   qqbot:<YOUR_QQ_OPENID>
+    #   telegram:<YOUR_CHAT_ID>
+    #   onebot:<YOUR_TARGET>
+    #   local（仅本地测试输出）
+    deliver_target: "local"
+    location:
+      city: "上海"
+      lat: 31.2304
+      lon: 121.4737
+    schedules:
+      morning: "0 8 * * *"
+      evening: "30 22 * * *"
+      weekly: "0 20 * * 0"
+      alerts: "5,35 * * * *"
+      inbox: "5,35 * * * *"
+      pulse: "35 14,17 * * *"
+      direct_fallback: "17 * * * *"
+    extra_morning_notes: ""

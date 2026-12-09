@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- 仅开放应用私有缓存下的 updates 目录供系统安装器读取下载好的 APK，绝不暴露其他目录 -->
+    <cache-path
+        name="updates"
+        path="updates/" />
+</paths>

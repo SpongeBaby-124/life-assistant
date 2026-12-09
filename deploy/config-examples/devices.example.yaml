@@ -1,0 +1,7 @@
+# 设备鉴权模板（生产文件建议由 scripts/init_setup.py 或 la-cli device add 自动生成，权限 0600）
+devices:
+  - device_id: "my-phone"
+    tenant: "default"
+    mode: "full"
+    display_name: "我的手机"
+    token: "dt_replace_with_random_high_entropy_token"

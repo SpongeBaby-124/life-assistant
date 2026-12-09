@@ -1,0 +1,26 @@
+[Unit]
+Description=Life Assistant Ingest Gateway (FastAPI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/life-assistant
+EnvironmentFile=-/etc/life-assistant/env
+Environment="LA_DATA_ROOT=/data/life-assistant"
+Environment="LA_DEFAULT_TENANT=default"
+Environment="LA_MI_HEALTH_ENABLED=0"
+Environment="LA_TRIGGER_BACKEND=hermes_jobs_lock"
+Environment="LA_HERMES_TRIGGER_ENABLED=1"
+Environment="LA_DISPATCHER_ENABLED=1"
+Environment="LA_DISPATCH_INTERVAL_SEC=30"
+Environment="PYTHONUNBUFFERED=1"
+ExecStart=/opt/life-assistant/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log
+Restart=always
+RestartSec=3
+MemoryMax=512M
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

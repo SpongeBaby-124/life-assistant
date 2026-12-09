@@ -1,0 +1,455 @@
+# 租户规则配置（修改后无需重启服务，自动热重载；version +1 后手机端 6 小时内或点“立即同步”生效）
+version: 8
+heartbeat_min: 30
+offline_alert_minutes: 90
+
+# 夜间静默时段（23:00 - 07:00 仅放行 P0 紧急会前/2小时内截止提醒）
+quiet_hours: [23, 7]
+
+# 常驻城市/区域提示（供 08:00 合体晨报查询本地天气，例如 "上海静安" 或 "北京海淀"）
+location_hint: ""
+
+# 活人感自主管家防打扰配置
+max_daily_nudges: 4          # 每日非 P0 主动提醒上限（不含固定早晚报与 P0 紧急告警）
+care_radar_enabled: true     # 开启轻量状态关怀雷达（连续熬夜 / 在家久坐低频关怀）
+
+# Wi-Fi SSID -> 地点标签（填写你家和公司的真实 Wi-Fi 名称；原名仅在服务端规则层使用，绝不发给云端大模型）
+wifi_map: {}
+  # "MyHome_5G": "home"
+  # "Company-WiFi": "office"
+
+# 蓝牙设备名 -> 设备标签（原名仅在规则层使用，绝不发给云端大模型）
+bt_map: {}
+  # "CAR-MULTIMEDIA": "car"
+  # "Xiaomi Buds": "earphone"
+
+# 车载蓝牙名称列表（手机端断开这些蓝牙时自动触发一次停车定位）
+car_bt_names: []
+
+# 地理围栏地点（在规则层算完 geo.enter/leave 后立即销毁手机发来的经纬度，绝不进入大模型）
+geofences: []
+  # - id: "home"
+  #   label: "家"
+  #   lat: 32.0603
+  #   lng: 118.7969
+  #   radius_m: 150
+  # - id: "office"
+  #   label: "公司"
+  #   lat: 32.0500
+  #   lng: 118.7800
+  #   radius_m: 200
+
+# 通知热更新白名单（短信/微信/QQ/钉钉/飞书/银行/系统安全由手机端硬黑名单彻底死守不上云；支付宝仅走本地硬编码超窄取件/出行/充电宝特例）
+notification_whitelist:
+  # 纯净出行工具（低噪声，直接放行）
+  trip:
+    - "com.MobileTicket"                # 铁路 12306
+    - "com.umetrip.android.msky.app"    # 航旅纵横
+    - "com.flightmanager.view"          # 航班管家
+    - "com.gtgj.view"                   # 高铁管家
+    - "com.yipiao"                      # 智行火车票
+    - "com.tieyou.train.ark"            # 铁友火车票
+    - "com.sdu.didi.psnger"             # 滴滴出行
+  # 纯净快递工具（低噪声，直接放行）
+  parcel:
+    - "com.cainiao.wireless"            # 菜鸟
+    - "com.sf.activity"                 # 顺丰速运
+    - "com.fcbox.hivebox"               # 丰巢
+    - "com.jdwl.app"                    # 京东快递
+    - "com.zto.client"                  # 中通快递
+    - "com.yto.client"                  # 圆通速递
+    - "com.yunda.client"                # 韵达快递
+    - "com.sto.client"                  # 申通快递
+    - "com.jtexpress.client"            # 极兔速递
+    - "com.ems.client"                  # 中国邮政 EMS
+    - "com.deppon.client"               # 德邦快递
+    - "com.kuaidi100.android"           # 快递100
+  # 外卖与即时配送专用通道（独立排除词，防止准时宝红包/满减误杀）
+  takeout:
+    - "com.sankuai.meituan.takeoutnew"  # 美团外卖
+    - "me.ele"                          # 饿了么
+    - "com.dada.mobile.android"         # 达达 / 京东秒送
+  # 主流国内购物与本地生活（走手机端正向物流/履约门控，屏蔽广告与聊天）
+  shopping:
+    - "com.taobao.taobao"               # 淘宝
+    - "com.tmall.wireless"              # 天猫
+    - "com.jingdong.app.mall"           # 京东
+    - "com.xunmeng.pinduoduo"           # 拼多多
+    - "com.ss.android.ugc.aweme"        # 抖音
+    - "com.ss.android.ugc.aweme.lite"   # 抖音极速版
+    - "com.ss.android.ugc.ecommerce"    # 抖音商城
+    - "com.shizhuang.duapp"             # 得物
+    - "com.xingin.xhs"                  # 小红书
+    - "com.taobao.idlefish"             # 闲鱼
+    - "com.achievo.vipshop"             # 唯品会
+    - "com.smile.gifmaker"              # 快手
+    - "com.kuaishou.nebula"             # 快手极速版
+    - "com.wuba.zhuanzhuan"             # 转转
+    - "com.xiaomi.shop"                 # 小米商城
+    - "com.xiaomi.youpin"               # 小米有品
+    - "com.vmall.client"                # 华为商城
+    - "com.suning.mobile.ebuy"          # 苏宁易购
+    - "com.dangdang.buy2"               # 当当
+    - "com.netease.yanxuan"             # 网易严选
+    - "com.sankuai.meituan"             # 美团
+    - "com.wudaokou.hippo"              # 盒马
+    - "cn.samsclub.app"                 # 山姆会员商店
+    - "com.yaya.zone"                   # 叮咚买菜
+  # 票务 / 旅宿 / 演出电影 / 餐饮排号 / 网约车与共享服务（走手机端全生活履约正向门控，屏蔽特惠促销）
+  lifestyle:
+    - "ctrip.android.view"              # 携程旅行
+    - "com.tongcheng.android"           # 同程旅行
+    - "com.taobao.trip"                 # 飞猪旅行
+    - "com.Qunar"                       # 去哪儿旅行
+    - "com.mfw.roadbook"                # 马蜂窝
+    - "com.htinns"                      # 华住会
+    - "com.atour.life"                  # 亚朵
+    - "com.plateno.botaoota"            # 锦江荟
+    - "cn.damai"                        # 大麦
+    - "com.sankuai.movie"               # 猫眼
+    - "com.taobao.movie.android"        # 淘票票
+    - "com.showstart.android"           # 秀动
+    - "com.livenation.fwd"              # 纷玩岛
+    - "com.tking.mtl"                   # 摩天轮票务
+    - "com.piaoxingqiu.android"         # 票星球
+    - "tv.danmaku.bili"                 # 哔哩哔哩（会员购/漫展/演出）
+    - "com.dianping.v1"                 # 大众点评
+    - "com.mwee.app"                    # 美味不用等
+    - "com.haidilao"                    # 海底捞
+    - "com.autonavi.minimap"            # 高德地图（打车/酒店/顺风车）
+    - "com.baidu.BaiduMap"              # 百度地图
+    - "com.jingyao.easybike"            # 哈啰（顺风车/单车）
+    - "com.didapinche.booking"          # 嘀嗒出行
+    - "com.t3go.passenger"              # T3出行
+    - "cn.caocaokeji.user"              # 曹操出行
+    - "com.lucky.luckyclient"           # 瑞幸咖啡
+    - "com.heytea.app"                  # 喜茶
+    - "com.miui.personalassistant"      # 小米澎湃智能助理 / 负一屏 / 超级岛服务卡片（合法承接快递/行程/电影卡片）
+    - "com.android.calendar"            # 小米日历提醒卡片
+  health:
+    - "com.mi.health"                   # 小米运动健康（实时异常心率/血氧预警、运动完成报告、手环低电量提醒）
+
+# 手机端通知正向门控与全 App 泛生活兜底配置（热更新下发给 App，本地入队前过滤）
+notification_gate:
+  # 购物 App 必须命中至少一个正向词（物流快递 + 订单履约）
+  shopping_include:
+    - "快递"
+    - "包裹"
+    - "快件"
+    - "运单"
+    - "物流"
+    - "取件"
+    - "提货码"
+    - "驿站"
+    - "快递柜"
+    - "代收点"
+    - "丰巢"
+    - "菜鸟"
+    - "兔喜"
+    - "妈妈驿站"
+    - "近邻宝"
+    - "派送"
+    - "派件"
+    - "揽收"
+    - "发货"
+    - "签收"
+    - "送达"
+    - "骑手"
+    - "配送"
+    - "上门取件"
+    - "自提"
+    - "退货"
+    - "退款"
+    - "售后"
+    - "换货"
+    - "寄回"
+    - "尾款"
+    - "定金"
+    - "预售"
+    - "补发"
+    - "订单"
+    - "充电宝"
+    - "自动续费"
+  # 外卖与即时配送正向履约词（与购物促销词解耦）
+  takeout_include:
+    - "外卖"
+    - "骑手"
+    - "配送"
+    - "送餐"
+    - "餐品"
+    - "接单"
+    - "已接单"
+    - "备餐"
+    - "出餐"
+    - "制作中"
+    - "取餐"
+    - "取餐码"
+    - "开柜码"
+    - "外卖柜"
+    - "取餐柜"
+    - "餐柜"
+    - "正在赶往"
+    - "即将送达"
+    - "已送达"
+    - "已放入"
+    - "已放至"
+    - "已存入"
+    - "放门口"
+    - "预计送达"
+    - "距你"
+    - "距您"
+    - "准时达"
+    - "闪购"
+    - "秒送"
+    - "已取消"
+    - "已退款"
+    - "自提"
+  # 票务 / 旅宿 / 娱乐 / 排号 / 挂号 App 正向履约词
+  lifestyle_include:
+    - "出票"
+    - "购票"
+    - "订票"
+    - "车次"
+    - "航班"
+    - "检票口"
+    - "登机口"
+    - "值机"
+    - "候车"
+    - "航站楼"
+    - "改签"
+    - "退票"
+    - "晚点"
+    - "延误"
+    - "入住"
+    - "退房"
+    - "免费取消"
+    - "酒店"
+    - "房型"
+    - "预约"
+    - "抢票"
+    - "开票"
+    - "开抢"
+    - "开售"
+    - "演出"
+    - "演唱会"
+    - "音乐节"
+    - "话剧"
+    - "电影"
+    - "影院"
+    - "放映"
+    - "取票码"
+    - "选座"
+    - "入场"
+    - "入园"
+    - "门票"
+    - "景区"
+    - "博物馆"
+    - "排队"
+    - "排号"
+    - "等位"
+    - "叫号"
+    - "订座"
+    - "取餐"
+    - "挂号"
+    - "就诊"
+    - "诊室"
+    - "复诊"
+    - "体检"
+    - "报告已出"
+    - "检验报告"
+    - "接种"
+    - "政务"
+    - "年检"
+    - "充电宝"
+    - "租借"
+    - "归还"
+    - "自动续费"
+    - "即将续费"
+    - "即将扣费"
+    - "顺风车"
+    - "接单"
+    - "司机"
+    - "上车点"
+    - "发货"
+    - "快递"
+    - "包裹"
+    - "快件"
+    - "物流"
+    - "运单"
+    - "待取件"
+    - "待提货"
+    - "待领取"
+    - "取件"
+    - "提货"
+    - "取件码"
+    - "提货码"
+    - "运输中"
+    - "派送"
+    - "派件"
+    - "已入柜"
+    - "已入库"
+    - "滞留"
+    - "驿站"
+    - "快递柜"
+    - "丰巢"
+    - "菜鸟"
+    - "顺丰"
+    - "韵达"
+    - "中通"
+    - "圆通"
+    - "申通"
+    - "极兔"
+    - "京东快递"
+    - "签收"
+    - "已到达"
+  # 购物、泛生活与兜底通道共享负向排除词（命中任一词即在手机端直接丢弃）
+  shopping_exclude:
+    - "私信"
+    - "评论了你"
+    - "赞了你"
+    - "点赞"
+    - "关注了你"
+    - "@了你"
+    - "回复了你"
+    - "新消息"
+    - "好友"
+    - "粉丝"
+    - "支付成功"
+    - "付款成功"
+    - "扣款"
+    - "收款"
+    - "转账"
+    - "余额"
+    - "账单"
+    - "花呗"
+    - "借呗"
+    - "白条"
+    - "贷款"
+    - "还款"
+    - "提现"
+    - "充值"
+    - "直播间"
+    - "开播"
+    - "领券"
+    - "优惠券"
+    - "满减"
+    - "秒杀"
+    - "百亿补贴"
+    - "红包"
+    - "签到"
+    - "砍一刀"
+    - "抽奖"
+    - "福利"
+    - "限时特惠"
+    - "免费领"
+    - "免单"
+    - "助力"
+    - "金币"
+    - "补贴"
+    - "大促"
+    - "猜你喜欢"
+    - "好物推荐"
+    - "上新"
+    - "促销"
+    - "拼单返现"
+    - "逛一逛"
+    - "特价机票"
+    - "酒店优惠"
+    - "周边游特惠"
+  # 开启全 App 泛物流 & 强生活履约兜底：硬黑名单之外的任意新装/小众 App 命中强特征自动抓
+  universal_parcel_fallback: true
+  universal_include:
+    - "取件码"
+    - "提货码"
+    - "凭码"
+    - "菜鸟驿站"
+    - "兔喜生活"
+    - "兔喜驿站"
+    - "妈妈驿站"
+    - "近邻宝"
+    - "丰巢"
+    - "快递柜"
+    - "速递易"
+    - "代收点"
+    - "待取件"
+    - "待提货"
+    - "待领取"
+    - "提货通知"
+    - "快递待领"
+    - "运单号"
+    - "运输中"
+    - "已入柜"
+    - "已入库"
+    - "快递已到达"
+    - "快递已到"
+    - "快件已到"
+    - "快件已放"
+    - "包裹已到达"
+    - "包裹已到"
+    - "包裹已放"
+    - "正在派送"
+    - "派件中"
+    - "已由快递"
+    - "已发货"
+    - "已签收"
+    - "已揽收"
+    - "上门取件"
+    - "骑手已接单"
+    - "骑手正在"
+    - "已送达"
+    - "取票码"
+    - "检票口"
+    - "登机口"
+    - "免费取消"
+    - "入住提醒"
+    - "抢票提醒"
+    - "即将开抢"
+    - "开售提醒"
+    - "排队提醒"
+    - "前方还有"
+    - "挂号成功"
+    - "就诊提醒"
+    - "体检报告"
+    - "检查报告"
+    - "充电宝租借"
+    - "租借成功"
+    - "归还成功"
+    - "自动续费"
+    - "即将扣费"
+
+# 通知二级广告过滤词（命中则丢弃，不消耗大模型 Token）
+ad_keywords:
+  - "限时特惠"
+  - "直播间"
+  - "领券"
+  - "满减"
+  - "大促"
+  - "秒杀"
+  - "抽奖"
+  - "签到领"
+  - "好物推荐"
+  - "百亿补贴"
+  - "特价机票"
+  - "酒店优惠"
+  - "砍一刀"
+  - "免费领"
+  - "拼单返现"
+  - "猜你喜欢"
+
+# App 使用时长包名 -> 类别映射（v2 晚报/周复盘使用）
+app_categories:
+  "com.ss.android.ugc.aweme": "短视频"
+  "com.smile.gifmaker": "短视频"
+  "tv.danmaku.bili": "视频"
+  "com.qiyi.video": "视频"
+  "com.tencent.qqlive": "视频"
+  "com.youku.phone": "视频"
+  "com.tencent.mm": "社交"
+  "com.tencent.mobileqq": "社交"
+  "com.sina.weibo": "社交"
+  "com.xingin.xhs": "社交"
+  "com.alibaba.android.rimet": "工作"
+  "com.ss.android.lark": "工作"
+  "com.tencent.wework": "工作"
+  "com.tencent.weread": "阅读学习"
+  "com.zhihu.android": "阅读学习"

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">生活助手采集端</string>
+    <string name="foreground_channel_name">后台采集运行状态</string>
+    <string name="foreground_notification_title">生活助手采集中</string>
+    <string name="foreground_notification_title_paused">生活助手已暂停采集</string>
+    <string name="hyperos_assistant_accessibility_desc">仅在小米澎湃负一屏（智能助理）中自动读取待取快递与高铁/航班行程卡片，系统级限定单包名，绝不读取聊天、银行或任何其他应用。</string>
+</resources>
